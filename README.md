@@ -255,3 +255,41 @@ qwen-tts: D:\MyModels\Qwen
 
 - **Bilibili**: [Space](https://space.bilibili.com/5594117?spm_id_from=333.1007.0.0)
 - **YouTube**: [Channel](https://www.youtube.com/channel/UCx5L-wKf93YNbcP_55vDCeg)
+
+
+## Distributed Tracing
+
+ComfyUI-Qwen-TTS uses OpenTelemetry for end-to-end traces.
+
+### Enable
+```yaml
+management:
+  tracing:
+    sampling:
+      probability: 0.1  # 10% in prod, 100% in dev
+  otlp:
+    tracing:
+      endpoint: http://jaeger:4317
+```
+
+### Manual Span
+```java
+@Autowired private Tracer tracer;
+
+public void processOrder(Order order) {
+    Span span = tracer.spanBuilder("process-order").startSpan();
+    try (Scope scope = span.makeCurrent()) {
+        span.setAttribute("order.id", order.getId());
+        // ... do work ...
+        span.addEvent("payment-processed");
+    } catch (Exception e) {
+        span.recordException(e);
+        span.setStatus(StatusCode.ERROR);
+    } finally {
+        span.end();
+    }
+}
+```
+
+### Trace UI
+Jaeger UI: http://jaeger:16686
