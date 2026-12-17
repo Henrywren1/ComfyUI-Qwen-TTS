@@ -293,3 +293,26 @@ public void processOrder(Order order) {
 
 ### Trace UI
 Jaeger UI: http://jaeger:16686
+
+
+## Build Pipeline
+
+ComfyUI-Qwen-TTS uses GitHub Actions for CI/CD.
+
+### Pipeline Stages
+```
+commit → lint → test → build → push → deploy → smoke-test
+```
+
+| Stage | Runs On | Duration |
+|-------|---------|----------|
+| Lint | Every PR | 15s |
+| Test | Every PR | 3m |
+| Build | main + tags | 2m |
+| Deploy | main | 4m |
+| Smoke | main | 1m |
+
+### Artifacts
+- Docker image pushed to GHCR
+- Coverage report uploaded to Codecov
+- Binary attached to GitHub Release on tags
